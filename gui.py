@@ -87,7 +87,7 @@ class Checkbox(tk.Frame):
         # Should CB be responsible for sending this to the main CV part of the system? no
         self.bv = tk.BooleanVar(self, default)
         self.cb = tk.Checkbutton(self, text=label, variable=self.bv, command=
-                                 lambda: self.callback({self.name, self.bv.get()}))
+                                 lambda: self.callback({"type": self.name, "value": self.bv.get()}))
                                 #  lambda: self.emit(self.name, self.bv.get()))
         self.cb.pack(anchor="w")
 
