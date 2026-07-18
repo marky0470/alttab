@@ -14,11 +14,14 @@ Image Processing
 
 ## TODO
 * Refactor to follow structure shown below
+* Input validation
+* Exception handling
 * Closing GUI should close Watcher (OpenCV) as well
 * More configurables like sliding window size and delay before next detection
 * Testing mode: users can test detection trigger via a system sound
 * More intuitive way to know the threshold level, maybe via a viewable plot 
 * Better way to approach the ROI object
+* Headless version that allows showing camera for user to get bounding box
 
 ## Goals
 - Get a basic UI (Tkinter)
@@ -80,6 +83,8 @@ GUI invokes:
 * Watcher.update_target_window() - when changing target window
 * Watcher.update_cv_params() - when changing image processing values like scale factor
 GUI may use queue object in future for thread safety, did not for now as I would need multiple queues per option type or way to parse dicts of different shapes to determine change, may need to standardize "event" model there
+
+Watcher should own queue and a getter to queue
 
 ### Minimizing
 GUI has list of valid windows' names, can only pass name and not window reference object due to how tk.OptionMenu works, may work on extending that. For now, we pass the window title to image processing by invoking its update_target_window(title) method and the window is looked up
