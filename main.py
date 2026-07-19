@@ -27,6 +27,8 @@ class Watcher:
 
         self.image_params = {"threshold": 5, "scale_factor": 8, "quantization": 32}
 
+        self.exit_flag = False
+
         # Considered where good place to run thread, found its good in constructor so no need manually run thread/loop
         threading.Thread(target=self.run).start()
 
@@ -83,7 +85,7 @@ class Watcher:
 
             self.roi_imshow(roi, sf)
 
-            if cv.waitKey(1) == ord("q"):
+            if cv.waitKey(1) == ord("q") or self.exit_flag:
                 break
         cv.destroyAllWindows()
     
@@ -122,6 +124,9 @@ class Watcher:
                 roi.y1, roi.y2 = y, roi.y1
             roi.is_valid = True
 
+    def exit(self):
+        self.exit_flag = True
+
     def minimize_target(self):
         target = self.desktop.window(title_re=self.target_window)
         target.minimize()
@@ -139,4 +144,4 @@ class Watcher:
 w = Watcher()
 a = gui.App(cv=w)
 a.mainloop()
-
+w.exit()
