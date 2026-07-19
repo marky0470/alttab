@@ -126,15 +126,15 @@ class Watcher:
         target = self.desktop.window(title_re=self.target_window)
         target.minimize()
 
-    def update_target_window(self, t):
-        self.target_window = t["target"]
+    def update_target_window(self, data):
+        self.target_window = data["target"]
 
-    def update_image_params(self, d):
-        self.image_params = d
+    def update_image_params(self, data):
+        self.image_params = data
 
-    def update_cam_state(self, d):
-        self.cam_states[d["type"]] = d["value"]
-        self.cam_state_updated[d["type"]] = True
+    def update_cam_state(self, data):
+        self.cam_states[data["type"]] = data["value"]
+        self.cam_state_updated[data["type"]] = True
 
 w = Watcher()
 a = gui.App(cv=w)
