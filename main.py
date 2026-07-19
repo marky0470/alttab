@@ -33,8 +33,11 @@ class Watcher:
 
         self.image_params = {"threshold": 5, "scale_factor": 8, "quantization": 32}
 
+        self.kill_sig = False
+
         # Considered where good place to run thread, found its good in constructor so no need manually run thread/loop
-        threading.Thread(target=self.run).start()
+        self.main_thread = threading.Thread(target=self.run)
+        self.main_thread.start()
 
     def init_roi(self):
         ret, val = self.cam.read()
@@ -111,7 +114,7 @@ class Watcher:
 
             self.roi_imshow(roi, sf)
 
-            if cv.waitKey(1) == ord("q"):
+            if cv.waitKey(1) == ord("q") or self.kill_sig:
                 break
         cv.destroyAllWindows()
     
@@ -148,6 +151,9 @@ class Watcher:
         self.cam_states[d["type"]] = d["value"]
         self.cam_state_updated[d["type"]] = True
 
+    def kill(self):
+        self.kill_sig = True
+
     def update_cam_state_q(self, d):
         self.queue.put(d)
         pass
@@ -158,4 +164,4 @@ class Watcher:
 w = Watcher()
 a = gui.App(cv=w)
 a.mainloop()
-
+w.kill()
