@@ -18,14 +18,8 @@ class ROI:
     def __iter__(self):
         return iter((self.x1,self.y1,self.x2,self.y2))
 
-
 class Watcher:
     def __init__(self):
-        self.cam = cv.VideoCapture(0)
-        # self.queue = queue.Queue()
-
-        self.roi = self.init_roi()
-
         self.cam_states = {"cam": True, "roi": True}
         self.cam_state_updated = {"cam": False, "roi": False}
         
@@ -41,30 +35,11 @@ class Watcher:
         h, w = val.shape[0:2]
         return ROI(0, 0, w, h, True)
 
-    def init_cam(self):
-        pass
-
-    def handle_mouse_event(self, type, x, y, flags, params):
-        roi = self.roi
-        if type == cv.EVENT_LBUTTONDOWN:
-            roi.is_valid = False
-            roi.x1 = x
-            roi.y1 = y
-        if type == cv.EVENT_MOUSEMOVE and flags: # flags is 1 if left mouse button down
-            roi.x2 = x
-            roi.y2 = y
-        if type == cv.EVENT_LBUTTONUP:
-            if x < roi.x1:
-                roi.x1, roi.x2 = x, roi.x1
-            if y < roi.y1:
-                roi.y1, roi.y2 = y, roi.y1
-            roi.is_valid = True
-    
-    # def get_queue(self):
-    #     return self.queue
-
     def run(self):
-        self.d = pywinauto.Desktop(backend="uia")
+        self.cam = cv.VideoCapture(0)
+        self.roi = self.init_roi()
+
+        self.desktop = pywinauto.Desktop(backend="uia")
 
         cv.namedWindow("Source")
         cv.setMouseCallback("Source", self.handle_mouse_event)
@@ -84,14 +59,11 @@ class Watcher:
             ret, frame = self.cam.read()
 
             x1, y1, x2, y2 = self.roi
-            cv.rectangle(frame, (x1, y1), (x2, y2), (0,0,0), 2)
 
+            cv.rectangle(frame, (x1, y1), (x2, y2), (0,0,0), 2)
             self.cam_imshow(frame)
 
-            if self.roi.is_valid:
-                roi = frame[y1:y2, x1:x2]
-            else:
-                roi = frame
+            roi = frame[y1:y2, x1:x2] if self.roi.is_valid else frame
 
             th, sf, qu = self.image_params.values()
             roi = cv.resize(roi, None, fx=(1/sf), fy=(1/sf), interpolation=cv.INTER_NEAREST)
@@ -115,7 +87,7 @@ class Watcher:
                 break
         cv.destroyAllWindows()
     
-    #improve variable names here
+    # improve function names
     def cam_imshow(self, frame):
         cam_updated = self.cam_state_updated["cam"]
         if self.cam_states["cam"]:
@@ -134,27 +106,36 @@ class Watcher:
             cv.destroyWindow("ROI")
             self.cam_state_updated["roi"] = False
 
+    def handle_mouse_event(self, type, x, y, flags, params):
+        roi = self.roi
+        if type == cv.EVENT_LBUTTONDOWN:
+            roi.is_valid = False
+            roi.x1 = x
+            roi.y1 = y
+        if type == cv.EVENT_MOUSEMOVE and flags: # flags is 1 if left mouse button down
+            roi.x2 = x
+            roi.y2 = y
+        if type == cv.EVENT_LBUTTONUP:
+            if x < roi.x1:
+                roi.x1, roi.x2 = x, roi.x1
+            if y < roi.y1:
+                roi.y1, roi.y2 = y, roi.y1
+            roi.is_valid = True
+
     def minimize_target(self):
-        target = self.d.window(title_re=self.target_window)
+        target = self.desktop.window(title_re=self.target_window)
         target.minimize()
 
-    def update_target_window(self, t):
-        self.target_window = t["target"]
+    def update_target_window(self, data):
+        self.target_window = data["target"]
 
-    def update_image_params(self, d):
-        self.image_params = d
+    def update_image_params(self, data):
+        self.image_params = data
 
-    def update_cam_state(self, d):
-        self.cam_states[d["type"]] = d["value"]
-        self.cam_state_updated[d["type"]] = True
+    def update_cam_state(self, data):
+        self.cam_states[data["type"]] = data["value"]
+        self.cam_state_updated[data["type"]] = True
 
-    def update_cam_state_q(self, d):
-        self.queue.put(d)
-        pass
-
-
-# q = queue.Queue()
-# w = threading.Thread(target=Watcher)
 w = Watcher()
 a = gui.App(cv=w)
 a.mainloop()
