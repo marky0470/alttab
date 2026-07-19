@@ -101,24 +101,27 @@ class App(tk.Tk):
         self.cv = cv
         # self.queue = queue
 
-        self.field_frame = tk.Frame(self)
-        self.field_frame.pack(anchor="w", padx=20)
+        self.window_select_frame = tk.Frame(self)
+        self.window_select_frame.pack(anchor="w", padx=20)
 
         self.windows = util.get_windows()
-        self.window_select = WindowSelector(self.field_frame, "Target Window:", "target", "None", self.windows, self.update_target_window)
+        self.window_select = WindowSelector(self.window_select_frame, "Target Window:", "target", "None", self.windows, self.update_target_window)
+        
+        self.field_frame = tk.Frame(self)
+        self.field_frame.pack(anchor="w", padx=20)
 
         self.threshold_field    = Field(self.field_frame, "Threshold:", "threshold", 10)
         self.scale_factor_field = Field(self.field_frame, "Scale Factor:", "scale_factor", 8)
         self.quantization_field = Field(self.field_frame, "Quantization:", "quantization", 64)
+
+        self.button = tk.Button(self, text="Update", command=self.update_cv_params)
+        self.button.pack(anchor="w", padx=20, pady=10)
 
         self.cb_frame = tk.Frame(self)
         self.cb_frame.pack(anchor="w", padx=20)
 
         self.cam_cb = Checkbox(self.cb_frame, "Show Camera", "cam", True, self.on_display_option_change)
         self.roi_cb = Checkbox(self.cb_frame, "Show ROI", "roi", True, self.on_display_option_change)
-        
-        self.button = tk.Button(self, text="Update", command=self.update_cv_params)
-        self.button.pack(anchor="w", padx=20)
 
     def update_target_window(self, target):
         self.cv.update_target_window(target)
@@ -128,7 +131,7 @@ class App(tk.Tk):
         field : Field
         for field in self.field_frame.winfo_children():
             data |= field.get()
-        self.cv.update_cv_params(data)
+        self.cv.update_image_params(data)
 
     def on_display_option_change(self, data):
         self.cv.update_cam_state(data)
