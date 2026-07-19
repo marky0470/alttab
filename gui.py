@@ -4,6 +4,8 @@ from pywinauto import controls
 import queue
 import typing
 
+from threading import Thread
+
 import util
 
 if typing.TYPE_CHECKING:
@@ -74,6 +76,14 @@ class WindowSelector(tk.Frame):
 
     def get(self):
         return {self.name: self.sv.get()}
+    
+    def refresh_windows(self):
+        menu = self.om["menu"]
+        menu : tk.Menu
+        menu.delete(0, "end")
+        for window in util.get_windows():
+            menu.add_command(label=window, command=tk._setit(self.sv, window, callback=lambda tw: self.callback({"target": tw})))
+
 
 # for consistency, add default after label
 class Checkbox(tk.Frame):
@@ -106,6 +116,8 @@ class App(tk.Tk):
 
         self.windows = util.get_windows()
         self.window_select = WindowSelector(self.window_select_frame, "Target Window:", "target", "None", self.windows, self.update_target_window)
+        self.window_refresh_button = tk.Button(self, text="Refresh", command=self.refresh_window_list)
+        self.window_refresh_button.pack(anchor="w", padx=20, pady=10)
         
         self.field_frame = tk.Frame(self)
         self.field_frame.pack(anchor="w", padx=20)
@@ -122,6 +134,9 @@ class App(tk.Tk):
 
         self.cam_cb = Checkbox(self.cb_frame, "Show Camera", "cam", True, self.on_display_option_change)
         self.roi_cb = Checkbox(self.cb_frame, "Show ROI", "roi", True, self.on_display_option_change)
+
+    def refresh_window_list(self):
+        Thread(target=self.window_select.refresh_windows).start()
 
     def update_target_window(self, target):
         self.cv.update_target_window(target)
