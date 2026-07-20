@@ -140,6 +140,7 @@ class App(tk.Tk):
 
         self.cam_cb = Checkbox(self.cb_frame, "Show Camera", "cam", True, self.on_display_option_change)
         self.roi_cb = Checkbox(self.cb_frame, "Show ROI", "roi", True, self.on_display_option_change)
+        self.test_mode_cb = Checkbox(self.cb_frame, "Test Mode", "test", True, self.on_test_mode_change)
 
     def refresh_window_list(self):
         Thread(target=self.window_select.refresh_windows).start()
@@ -154,8 +155,15 @@ class App(tk.Tk):
             data |= field.get()
         self.cv.update_image_params(data)
 
+    # these two functions could probably be merged and a generic type for toggleables made (display + misc), this entails bundling up the options at
+    # the image processing class into one dict or demuxing with if statements (if display self.display= else self.testflag=)
+    # i.e. on_toggled_option_change(self, option, val) -> imageproc
     def on_display_option_change(self, data):
         self.cv.update_cam_state(data)
+        pass
+
+    def on_test_mode_change(self, data):
+        self.cv.update_test_mode(data)
         pass
 
 

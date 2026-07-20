@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import gui
 import threading
 import pywinauto
+import winsound
 
 @dataclass
 class ROI:
@@ -27,6 +28,7 @@ class Watcher:
 
         self.image_params = {"threshold": 5, "scale_factor": 8, "quantization": 32}
 
+        self.test_mode_flag = True
         self.exit_flag = False
 
         # Considered where good place to run thread, found its good in constructor so no need manually run thread/loop
@@ -78,12 +80,15 @@ class Watcher:
             window_mean = np.mean(window)
             difference = abs(roi_mean - window_mean)
 
+            self.roi_imshow(roi, sf)
+
             if difference > th and time.time() > detect_cd_end:
-                if self.target_window:
+                if self.test_mode_flag:
+                    print("hi")
+                    threading.Thread(target=winsound.Beep, args=(440, 500,)).start()
+                elif self.target_window:
                     threading.Thread(target=self.minimize_target).start()
                 detect_cd_end = time.time() + 5
-
-            self.roi_imshow(roi, sf)
 
             if cv.waitKey(1) == ord("q") or self.exit_flag:
                 break
@@ -140,6 +145,9 @@ class Watcher:
     def update_cam_state(self, data):
         self.cam_states[data["type"]] = data["value"]
         self.cam_state_updated[data["type"]] = True
+
+    def update_test_mode(self, data):
+        self.test_mode_flag = data["value"]
 
 w = Watcher()
 a = gui.App(cv=w)
