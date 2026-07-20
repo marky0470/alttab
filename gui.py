@@ -3,6 +3,7 @@ import pywinauto
 from pywinauto import controls
 import queue
 import typing
+from tkinter import messagebox
 
 from threading import Thread
 
@@ -43,6 +44,7 @@ class Field(tk.Frame):
         self.pack(anchor="w")
 
         self.name = name
+        self.default = default
  
         self.l = tk.Label(self, text=label)
         self.sv = tk.StringVar(self, value=str(default))
@@ -54,6 +56,10 @@ class Field(tk.Frame):
         return self.name
 
     def get(self):
+        _input = self.sv.get()
+        if not _input.isnumeric():
+            self.sv.set(self.default)
+            messagebox.showinfo(message='Numbers only, using defaults')
         return {self.name: int(self.sv.get())}
         # return self.sv.get()
 
