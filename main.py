@@ -123,6 +123,9 @@ class Watcher:
             roi.x2 = x
             roi.y2 = y
         if type == cv.EVENT_LBUTTONUP:
+            if x == roi.x1 or y == roi.y1:
+                roi.is_valid == False
+                return
             if x < roi.x1:
                 roi.x1, roi.x2 = x, roi.x1
             if y < roi.y1:
